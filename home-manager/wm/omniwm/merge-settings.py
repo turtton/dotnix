@@ -85,6 +85,14 @@ def main():
     desired = load(desired_path)
     current = load(target)
 
+    # 旧 schema のファイルへ新 schema の値を混ぜると、アプリの migration が衝突して .corrupt に退避される。
+    schema = desired.pop("schemaVersion")
+    if current and current.get("schemaVersion", 0) < schema:
+        print(f"omniwm: {target} is schema older than {schema}; skipping until the app migrates it")
+        return
+    if not current:
+        current = {"schemaVersion": schema}
+
     desired_hotkeys = desired.pop("hotkeys", None)
     merged = deep_merge(current, desired)
     if desired_hotkeys is not None:

@@ -8,6 +8,25 @@ let
   settings = import ./settings.nix;
   settingsFile = (pkgs.formats.toml { }).generate "omniwm-settings.toml" settings;
 
+  shellFile = (pkgs.formats.toml { }).generate "omniwm-shell.toml" {
+    profiles.default = {
+      leading = [ ];
+      center = [
+        "workspaces"
+        "scratchpads"
+      ];
+      trailing = [ ];
+      workspaceBar = {
+        position = "belowMenuBar";
+        fullWidth = false;
+        reserveLayoutSpace = false;
+        showItemBackgrounds = true;
+        transparentBackground = true;
+        windowLevel = "popup";
+      };
+    };
+  };
+
   # OmniWM は settings.toml に [state] やワークスペース/モニタの UUID を書き戻すため、
   # read-only な symlink にはできない。activation で宣言分だけを既存ファイルへマージする。
   mergeSettings = pkgs.python3.withPackages (ps: [ ps.tomli-w ]);
@@ -16,6 +35,8 @@ let
 in
 {
   home.packages = [ pkgs.omniwm ];
+
+  xdg.configFile."omniwm/shell/shell.toml".source = shellFile;
 
   launchd.agents.omniwm = {
     enable = true;

@@ -18,6 +18,8 @@ let
   );
 in
 {
+  schemaVersion = 5;
+
   general = {
     defaultLayoutType = "niri";
     animationsEnabled = true;
@@ -65,7 +67,7 @@ in
       0.6666666666666666
     ];
     visibleContainerCount = 2;
-    singleWindowFit = "none";
+    singleWindowFit = "fill";
     centerFocusedColumn = "never";
     alwaysCenterSingleColumn = false;
     infiniteLoop = false;
@@ -128,8 +130,6 @@ in
 
     (hk "Option+Left Bracket" "consumeWindowIntoColumn")
     (hk "Option+Right Bracket" "expelWindowFromColumn")
-    (hk "Option+Shift+Left Bracket" "consumeOrExpelWindowLeft")
-    (hk "Option+Shift+Right Bracket" "consumeOrExpelWindowRight")
     (hk "Option+Home" "focusColumnFirst")
     (hk "Option+End" "focusColumnLast")
     (hk "Control+Option+Home" "moveColumnToFirst")
