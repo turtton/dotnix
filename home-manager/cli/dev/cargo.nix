@@ -31,7 +31,11 @@
   #   		rustflags = ["-C", "link-arg=-fuse-ld=${pkgs.mold}/bin/mold"]
   #   		'';
   home.file.".cargo/config.toml".text = ''
-    	[build]
-    	rustc-wrapper = "${pkgs.sccache}/bin/sccache"
-    	'';
+    [build]
+    rustc-wrapper = "${pkgs.sccache}/bin/sccache"
+
+    [build.gc]
+    max-size = "250 GiB"
+    shared-max-size = "50 GiB"
+  '';
 }
