@@ -125,6 +125,7 @@ jobs:
           - claude-code
           - dolphin
           - noctalia-shell
+          - niri
           - xwayland-satellite
           - cachyos-kernel-latest
           - opencode

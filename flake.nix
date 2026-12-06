@@ -280,6 +280,7 @@
             zoom-us = overlays.zoom-us;
             cachyos-kernel-latest = overlays.cachyosKernels.linuxPackages-cachyos-latest.kernel;
             noctalia-shell = noctalia.packages.${system}.default;
+            niri = niri-flake.packages.${system}.niri-unstable;
             xwayland-satellite = niri-flake.packages.${system}.xwayland-satellite-unstable;
             bootvine = inputs.bootvine.packages.${system}.default;
           }
