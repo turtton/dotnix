@@ -357,11 +357,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1791542815,
-        "narHash": "sha256-j3J8vkTTmmfSB1PClECXgOJQYKxpqkTciSYxm59GKy0=",
+        "lastModified": 1796552544,
+        "narHash": "sha256-bpzMhV/q42SCpt5QIx1wtQ4i2gnvUb5YbfGdDZUjpqE=",
         "owner": "turtton",
         "repo": "cnowledje",
-        "rev": "c37f605491b3949090192c5d563494e8a0b99e0a",
+        "rev": "fb67b26611afeede108830fb69d5aa412e82d1a2",
         "type": "github"
       },
       "original": {
