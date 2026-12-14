@@ -116,6 +116,7 @@ in
                 corner_radius_scale = 0.2;
                 clipboard_enabled = true;
                 time_format = "{:%H:%M}";
+                polkit_agent = true;
               };
               location = {
                 auto_locate = false;

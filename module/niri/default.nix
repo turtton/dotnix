@@ -54,7 +54,6 @@ in
               wl-clipboard
               cliphist
               polkit
-              kdePackages.polkit-kde-agent-1
               libsecret
               networkmanagerapplet
               btop

@@ -89,14 +89,6 @@ in
         }
         {
           command = [
-            "systemctl"
-            "--user"
-            "start"
-            "hyprpolkitagent"
-          ];
-        }
-        {
-          command = [
             "wl-paste"
             "--watch"
             "cliphist"
@@ -110,9 +102,6 @@ in
           ];
         }
         { command = [ "${pkgs.gitify}/bin/gitify" ]; }
-        {
-          command = [ "${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1" ];
-        }
       ];
     };
   };
