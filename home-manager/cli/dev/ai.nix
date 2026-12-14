@@ -18,9 +18,9 @@
       [
         cursor-cli
         llm-agents.copilot-cli
+        llm-agents.codex
       ]
       ++ pkgs.lib.optionals hostPlatform.isLinux [
-        llm-agents.codex
         llm-agents.chatgpt
         codex-latest
         llm-agents.cli-proxy-api
