@@ -25,9 +25,9 @@ refresh_access_token() {
 		-H "Content-Type: application/x-www-form-urlencoded" \
 		-d "grant_type=refresh_token&refresh_token=${refresh_token}&client_id=${OPENAI_OAUTH_CLIENT_ID}" \
 		"https://auth.openai.com/oauth/token" 2>/dev/null) || {
-		echo "" >&2
-		return
-	}
+			echo "" >&2
+			return
+		}
 
 	local new_token
 	new_token=$(echo "$resp" | jq -r '.access_token // empty' 2>/dev/null)

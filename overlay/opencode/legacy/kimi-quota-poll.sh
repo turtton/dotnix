@@ -30,9 +30,9 @@ render_quota() {
 	json=$(curl -s --connect-timeout 5 --max-time 10 --fail-with-body \
 		-H "Authorization: Bearer $token" -H "Accept: application/json" \
 		"https://api.kimi.com/coding/v1/usages" 2>/dev/null) || {
-		: >"$OUTPUT_FILE"
-		return
-	}
+			: >"$OUTPUT_FILE"
+			return
+		}
 
 	# usage = 週次クォータ, limits[0] = 5時間ウィンドウ (window.duration: 300min)
 	if ! echo "$json" | jq -e '.usage.limit != null' >/dev/null 2>&1; then

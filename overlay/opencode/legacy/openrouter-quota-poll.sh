@@ -17,9 +17,9 @@ render_quota() {
 	json=$(curl -s --connect-timeout 5 --max-time 10 --fail-with-body \
 		-H "Authorization: Bearer $token" -H "Accept: application/json" \
 		"https://openrouter.ai/api/v1/key" 2>/dev/null) || {
-		: >"$OUTPUT_FILE"
-		return
-	}
+			: >"$OUTPUT_FILE"
+			return
+		}
 
 	# limit_remaining: 制限付きキーの残クレジット。無制限キーでは null になるため
 	# その場合は今月の使用量 (usage_monthly) を代わりに表示する

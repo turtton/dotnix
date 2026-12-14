@@ -17,9 +17,9 @@ render_quota() {
 	json=$(curl -s --connect-timeout 5 --max-time 10 --fail-with-body \
 		-H "Authorization: Bearer $token" -H "Accept: application/json" \
 		"https://crof.ai/usage_api/" 2>/dev/null) || {
-		: >"$OUTPUT_FILE"
-		return
-	}
+			: >"$OUTPUT_FILE"
+			return
+		}
 
 	local credits
 	credits=$(echo "$json" | jq -r '(.credits | select(type == "number")) // empty' 2>/dev/null)
