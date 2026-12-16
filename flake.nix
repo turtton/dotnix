@@ -128,6 +128,11 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    hex = {
+      url = "github:anomalyco/hex";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     opencode = {
       url = "github:anomalyco/opencode";
       # url = "git+https://iris.radicle.xyz/zSj69SY75yV9h6LxyiQ3cxDTDSEV.git";

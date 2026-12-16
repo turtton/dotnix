@@ -1,11 +1,17 @@
 {
   config,
+  inputs,
   lib,
   osConfig,
+  pkgs,
   ...
 }:
+let
+  hexCommand = "${config.programs.hex.package}/bin/hex";
+in
 {
   imports = [
+    inputs.hex.homeManagerModules.hex
     ./../../home-manager/cli/shared
     ./../../home-manager/cli/dev
     (import ./../../home-manager/cli/git.nix {
@@ -24,7 +30,27 @@
     ./../../home-manager/gui/filemanager/dolphin
   ];
 
+  programs.hex.enable = true;
+
   programs.niri.settings = {
+    binds = {
+      "Mod+R" = {
+        repeat = false;
+        action.spawn = [
+          pkgs.runtimeShell
+          "-c"
+          "${hexCommand} start && ${hexCommand} dictation toggle"
+        ];
+      };
+      "Mod+Shift+R" = {
+        repeat = false;
+        action.spawn = [
+          hexCommand
+          "dictation"
+          "cancel"
+        ];
+      };
+    };
     outputs = {
       "ASUSTek COMPUTER INC XG32UCG W2LMTF052146 " = {
         mode = {
