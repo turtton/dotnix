@@ -1,10 +1,10 @@
 { pkgs, ... }:
 {
   programs = {
-    alvr = {
-      enable = true;
-      openFirewall = true;
-    };
+    # alvr = {
+    #   enable = true;
+    #   openFirewall = true;
+    # };
   };
   services = {
     wivrn = {
