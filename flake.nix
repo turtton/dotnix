@@ -186,6 +186,7 @@
       noctalia,
       niri-flake,
       zen-browser,
+      hex,
       ...
     }:
     {
@@ -287,6 +288,7 @@
             niri = niri-flake.packages.${system}.niri-unstable;
             xwayland-satellite = niri-flake.packages.${system}.xwayland-satellite-unstable;
             bootvine = inputs.bootvine.packages.${system}.default;
+            hex = inputs.hex.packages.${system}.default;
           }
         );
         devShells.default = mkShell {
