@@ -116,7 +116,6 @@ jobs:
           - chromium
           - spotify
           - obsidian
-          - vscode
           - zoom-us
           - zen-browser
           # - beutl

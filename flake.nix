@@ -281,7 +281,6 @@
             chromium = overlays.chromium;
             spotify = overlays.spotify;
             obsidian = overlays.obsidian;
-            vscode = overlays.vscode;
             zoom-us = overlays.zoom-us;
             cachyos-kernel-latest = overlays.cachyosKernels.linuxPackages-cachyos-latest.kernel;
             noctalia-shell = noctalia.packages.${system}.default;

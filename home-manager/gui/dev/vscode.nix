@@ -18,8 +18,6 @@
             github.vscode-github-actions
             antfu.slidev
             ms-vscode-remote.remote-ssh
-            # AI
-            github.copilot-chat
             # Languages
             ms-azuretools.vscode-docker
             redhat.vscode-yaml
