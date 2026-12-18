@@ -4,7 +4,7 @@
     (
       if hostPlatform.isLinux then
         [
-          ./vscode.nix
+          # ./vscode.nix
         ]
       else
         [ ]
