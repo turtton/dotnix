@@ -110,8 +110,8 @@ jobs:
           - jetbrains-dolphin
           - jetbrains-nautilus
           - wallpaper-springcity
-          - hyprland
-          - hyprpolkitagent
+          # - hyprland
+          # - hyprpolkitagent
           - vivaldi
           - chromium
           - spotify
