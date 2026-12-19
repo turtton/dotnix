@@ -478,17 +478,22 @@ in
     };
   };
   darwin = {
-    "dreamac" = createDarwinConfig {
-      system = "aarch64-darwin";
-      inherit (import ./dreamac/identity.nix) hostname username;
-      modules = [
-        ./dreamac/darwin.nix
-      ];
-      homeModule = import ./dreamac/home-manager.nix;
-      sharedOptions = {
-        packs.jetbrains.ideavimrc.enable = true;
+    "dreamac" =
+      let
+        identity = import ./dreamac/identity.nix;
+      in
+      createDarwinConfig {
+        system = "aarch64-darwin";
+        inherit (identity) hostname username;
+        modules = [
+          ./dreamac/darwin.nix
+          { nix.settings.build-dir = identity.nixBuildDir; }
+        ];
+        homeModule = import ./dreamac/home-manager.nix;
+        sharedOptions = {
+          packs.jetbrains.ideavimrc.enable = true;
+        };
       };
-    };
   };
   home-manager = {
     /*
