@@ -8,9 +8,8 @@
 let
   configDir = "${config.xdg.configHome}/opencode";
 
-  # Generated from ./opencode-json.nix (models from ../cli-proxy-models.nix).
   opencodeJsonc = pkgs.writeText "opencode.jsonc" (
-    builtins.toJSON (import ./opencode-json.nix { proxyModels = import ../cli-proxy-models.nix; })
+    builtins.toJSON (import ./opencode-json.nix)
   );
 in
 {

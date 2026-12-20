@@ -11,7 +11,6 @@ let
   omoConfig = {
     "$schema" =
       "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json";
-    "[native]" = import ./senpi-base.nix;
     _migrations = [
       "2026-07-opencode-config-unification"
       "2026-08-reasoning-unification"

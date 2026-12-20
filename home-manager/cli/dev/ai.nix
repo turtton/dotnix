@@ -23,19 +23,9 @@
       ++ pkgs.lib.optionals hostPlatform.isLinux [
         llm-agents.chatgpt
         codex-latest
-        llm-agents.cli-proxy-api
       ];
     sessionVariables = {
       CURSOR_AGENT_PATH = "${lib.getExe pkgs.cursor-cli}";
-    };
-  };
-  systemd.user.services.cli-proxy-api = lib.mkIf hostPlatform.isLinux {
-    Unit.Description = "CLI Proxy API (OpenAI/Gemini/Claude/Codex compatible proxy)";
-    Install.WantedBy = [ "default.target" ];
-    Service = {
-      Type = "simple";
-      ExecStart = "${lib.getExe pkgs.llm-agents.cli-proxy-api} -config %h/.config/cli-proxy-api/config.yaml";
-      Restart = "on-failure";
     };
   };
 }

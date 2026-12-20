@@ -1,100 +1,4 @@
-# Single source of truth for models served by the local CLIProxyAPI
-# (127.0.0.1:8317). Consumed by:
-#   - ./opencode/opencode-json.nix  -> ~/.config/opencode/opencode.jsonc
-#   - ./senpi/default.nix           -> ~/.senpi/agent/models.json
-# Optional per-model keys: reasoning, image (vision input), variants (opencode), cost.
 {
-  "claude-fable-5" = {
-    name = "Claude Fable 5";
-    reasoning = true;
-    image = true;
-    variants = [
-      "max"
-      "xhigh"
-      "high"
-      "medium"
-      "low"
-    ];
-    context = 1000000;
-    output = 128000;
-    cost = {
-      input = 10;
-      output = 50;
-      cacheRead = 1;
-    };
-  };
-  "gpt-5.6-sol" = {
-    name = "GPT-5.6 Sol";
-    reasoning = true;
-    image = true;
-    variants = [
-      "max"
-      "xhigh"
-      "high"
-      "medium"
-      "low"
-    ];
-    context = 1050000;
-    output = 128000;
-  };
-  "gpt-5.6-terra" = {
-    name = "GPT-5.6 Terra";
-    reasoning = true;
-    image = true;
-    variants = [
-      "max"
-      "xhigh"
-      "high"
-      "medium"
-      "low"
-    ];
-    context = 1050000;
-    output = 128000;
-    cost = {
-      input = 2.5;
-      output = 15;
-      cacheRead = 0.25;
-    };
-  };
-  "gpt-5.6-luna" = {
-    name = "GPT-5.6 Luna";
-    reasoning = true;
-    image = true;
-    variants = [
-      "max"
-      "xhigh"
-      "high"
-      "medium"
-      "low"
-    ];
-    context = 1050000;
-    output = 128000;
-    cost = {
-      input = 1;
-      output = 6;
-      cacheRead = 0.1;
-    };
-  };
-  # Prompts over 272K input bill at 2x input/cache and 1.5x output (OpenAI long-context tier).
-  "gpt-6-astra" = {
-    name = "GPT-6 Astra";
-    reasoning = true;
-    image = true;
-    variants = [
-      "max"
-      "xhigh"
-      "high"
-      "medium"
-      "low"
-    ];
-    context = 1050000;
-    output = 128000;
-    cost = {
-      input = 10;
-      output = 50;
-      cacheRead = 1;
-    };
-  };
   "deepseek-v4-pro" = {
     name = "DeepSeek V4 Pro";
     reasoning = true;
@@ -225,23 +129,6 @@
       cacheRead = 0.05;
     };
   };
-  # GLM-5.3 is text-only; GLM-5.3-Flash is the multimodal one.
-  "glm-5.3" = {
-    name = "GLM-5.3";
-    reasoning = true;
-    variants = [
-      "max"
-      "high"
-      "medium"
-    ];
-    context = 1000000;
-    output = 131072;
-    cost = {
-      input = 1.4;
-      output = 4.4;
-      cacheRead = 0.26;
-    };
-  };
   "glm-5.3-flash" = {
     name = "GLM-5.3 Flash";
     reasoning = true;
@@ -253,7 +140,6 @@
     ];
     context = 1000000;
     output = 131072;
-    # List price; Z.ai runs a 50% launch promo through 2026-09-09.
     cost = {
       input = 0.15;
       output = 0.5;
@@ -297,12 +183,6 @@
       output = 0.3;
       cacheRead = 0.02;
     };
-  };
-  "minimax-m2.5" = {
-    name = "Minimax M2.5";
-    reasoning = true;
-    context = 204144;
-    output = 131072;
   };
   "qwen3.5-397b-a17b" = {
     name = "Qwen3.5 397B A17B";
