@@ -116,27 +116,6 @@ container_socket() {
 	fi
 }
 
-# OMO 用ポート検出: macOS では lsof を使用 (Linux の ss に相当)
-opencode_port() {
-	if [[ -n ${OPENCODE_PORT:-} ]]; then
-		return
-	fi
-
-	local free_port=""
-	for port in $(seq 4097 4200); do
-		if ! lsof -iTCP:"${port}" -sTCP:LISTEN -n -P 2>/dev/null | grep -q .; then
-			free_port=$port
-			break
-		fi
-	done
-
-	if [[ -n $free_port ]]; then
-		export OPENCODE_PORT="$free_port"
-	else
-		echo "opencode-sandbox: WARNING: no free port found in range 4097-4200; OMO may connect to wrong server" >&2
-	fi
-}
-
 # sandbox-exec SBPL プロファイルを生成して stdout に出力する
 #
 # セキュリティモデル:
@@ -245,9 +224,6 @@ fi
 # sandbox-exec プロファイルを生成
 build_sandbox_profile >"${OPENCODE_HOME}/.sandbox.sb"
 
-# OMO 用ポート検出 (環境変数 OPENCODE_PORT に設定)
-opencode_port
-
 # OPENCODE_CONFIG_DIR を sandbox 側パスに書き換え (Linux 版と挙動を統一)
 if [[ -n ${OPENCODE_CONFIG_DIR:-} ]]; then
 	export OPENCODE_CONFIG_DIR="${OPENCODE_HOME}${OPENCODE_CONFIG#"$REAL_HOME"}"
@@ -277,7 +253,6 @@ printf '%s' "" >"${HOME}/.openrouter-quota"
 # sandbox-exec 内からは参照できないため)。tmux が cat する空ファイルだけ用意する
 printf '%s' "" >"${HOME}/.claude-quota"
 printf '%s' "" >"${HOME}/.kimi-quota"
-printf '%s' "N/A" >"${HOME}/.opencode-port"
 cp "@quota-script@" "${HOME}/.copilot-quota-poll.sh"
 chmod u+w "${HOME}/.copilot-quota-poll.sh" # Nix store からのコピーは 0444 のため書き込み可能にする
 sed "s|__OUTPUT_PATH__|${HOME}/.copilot-quota|g" "${HOME}/.copilot-quota-poll.sh" >"${HOME}/.copilot-quota-poll.sh.tmp"
@@ -317,53 +292,13 @@ sed "s|__CLAUDE_QUOTA_FILE__|${HOME}/.claude-quota|g" "${HOME}/.tmux.conf" >"${H
 mv -f "${HOME}/.tmux.conf.tmp" "${HOME}/.tmux.conf"
 sed "s|__KIMI_QUOTA_FILE__|${HOME}/.kimi-quota|g" "${HOME}/.tmux.conf" >"${HOME}/.tmux.conf.tmp"
 mv -f "${HOME}/.tmux.conf.tmp" "${HOME}/.tmux.conf"
-sed "s|__PORT_FILE__|${HOME}/.opencode-port|g" "${HOME}/.tmux.conf" >"${HOME}/.tmux.conf.tmp"
-mv -f "${HOME}/.tmux.conf.tmp" "${HOME}/.tmux.conf"
 
 # サンドボックス内で実行するスクリプトの組み立て (Linux 版と同一ロジック)
-# --port: OMO がサブエージェントペインで `opencode attach` するために HTTP API の TCP リスナーが必要
 INNER_SCRIPT='
 cd "$1"; shift
 
-port="${OPENCODE_PORT:-4096}"
 bin=$1; shift
-
-# ユーザー引数から --port 値を抽出 (-- 以降は位置引数なので打ち切る)
-# 複数指定時は最後の有効な値を採用する (opencode CLI と同じ挙動)
-actual_port="$port"
-has_port=false
-port_valid=false
-grab_next=false
-for arg in "$@"; do
-  if $grab_next; then
-    case "$arg" in
-      -*) grab_next=false ;;
-      "") grab_next=false ;;
-      *)  actual_port="$arg"; port_valid=true; grab_next=false ;;
-    esac
-    continue
-  fi
-  case "$arg" in
-    --) break ;;
-    --port=?*) has_port=true; port_valid=true; actual_port="${arg#--port=}" ;;
-    --port=)   has_port=true ;;
-    --port)    has_port=true; grab_next=true ;;
-  esac
-done
-
-if ! $has_port; then
-  set -- "$@" --port "$port"
-fi
 set -- "$bin" "$@"
-
-# port 0 = listener 無効、has_port かつ値が取れなかった場合も N/A
-if ! $port_valid && $has_port; then
-  printf '%s' "N/A" > "$HOME/.opencode-port"
-elif [ "$actual_port" = "0" ]; then
-  printf '%s' "N/A" > "$HOME/.opencode-port"
-else
-  printf '%s' "$actual_port" > "$HOME/.opencode-port"
-fi
 
 if [ -t 0 ] && [ -t 1 ] && [ -t 2 ]; then
   if [[ -n ${GH_TOKEN:-} ]] || gh auth status >/dev/null 2>&1; then

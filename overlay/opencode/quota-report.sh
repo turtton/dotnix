@@ -15,7 +15,6 @@ fi
 provider="$1"
 case "$provider" in
 copilot | openai | crof | openrouter | claude | kimi) ;;
-opencode_port) ;;
 *)
 	echo "quota-report.sh: unknown provider: $provider" >&2
 	exit 2
@@ -23,11 +22,7 @@ opencode_port) ;;
 esac
 
 value=$(printf '%s' "$2" | LC_ALL=C tr -d '\000-\037\177')
-if [[ $provider == opencode_port ]]; then
-	source=opencode:port
-else
-	source="quota:$provider"
-fi
+source="quota:$provider"
 token="${provider}=${value}"
 token="${token:0:80}"
 

@@ -16,7 +16,6 @@ rows = [
     "tab",
   ],
   [
-    { token = "$opencode_port", fg = "#89b4fa" },
     { token = "$copilot", fg = "#cdd6f4" },
   ],
   [

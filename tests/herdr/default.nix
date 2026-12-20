@@ -59,6 +59,7 @@ in
     pkgs.runCommand "herdr-child-wrapper-contract" { nativeBuildInputs = testInputs; }
       ''
         bash ${./child-wrapper-contract.sh} ${../../overlay/opencode/child-wrapper.sh}
+        bash ${./child-wrapper-contract.sh} ${../../overlay/opencode/child-wrapper-darwin.sh}
         touch $out
       '';
 

@@ -35,7 +35,6 @@ isolated_home() {
 		"${REAL_HOME}/.local/share/opencode" \
 		"${REAL_HOME}/.cache/opencode" \
 		"${REAL_HOME}/.local/state/opencode" \
-		"${REAL_HOME}/.omo" \
 		"${REAL_HOME}/.config/git" \
 		"${REAL_HOME}/.config/gh"; do
 		if [[ -d $source ]]; then
@@ -83,26 +82,6 @@ container_socket() {
 		if [[ -n $podman_socket && -S $podman_socket ]]; then
 			export CONTAINER_HOST="unix://${podman_socket}"
 		fi
-	fi
-}
-
-opencode_port() {
-	if [[ -n ${OPENCODE_PORT:-} ]]; then
-		return
-	fi
-
-	local port free_port=""
-	for port in $(seq 4097 4200); do
-		if ! lsof -iTCP:"${port}" -sTCP:LISTEN -n -P 2>/dev/null | grep -q .; then
-			free_port=$port
-			break
-		fi
-	done
-
-	if [[ -n $free_port ]]; then
-		export OPENCODE_PORT="$free_port"
-	else
-		echo "opencode-sandbox: WARNING: no free port found in range 4097-4200; OMO may connect to wrong server" >&2
 	fi
 }
 
@@ -174,7 +153,6 @@ setup_sandbox() {
 	fi
 
 	build_sandbox_profile >"${OPENCODE_HOME}/.sandbox.sb"
-	opencode_port
 	if [[ -n ${OPENCODE_CONFIG_DIR:-} ]]; then
 		export OPENCODE_CONFIG_DIR="${OPENCODE_HOME}${OPENCODE_CONFIG#"$REAL_HOME"}"
 	fi

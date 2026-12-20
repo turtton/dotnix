@@ -50,7 +50,6 @@ in
 {
   "$schema" = "https://opencode.ai/config.json";
   plugin = [
-    "oh-my-openagent"
     "opencode-comments-plugin"
     "@simonwjackson/opencode-direnv"
     "opencode-wakatime"

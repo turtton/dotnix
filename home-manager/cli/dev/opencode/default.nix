@@ -14,8 +14,6 @@ let
   );
 in
 {
-  # ~/.omo/omo.jsonc (both harness sections) is managed by ../omo.
-
   home.packages =
     with pkgs;
     [

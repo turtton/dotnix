@@ -39,7 +39,6 @@ inputs: self: prev: {
             "@openrouter-quota-script@"
             "@claude-quota-script@"
             "@kimi-quota-script@"
-            "@quota-report@"
           ]
           [
             "${quotaPollers.copilot}"
@@ -48,7 +47,6 @@ inputs: self: prev: {
             "${quotaPollers.openrouter}"
             "${quotaPollers.claude}"
             "${quotaPollers.kimi}"
-            "${./quota-report.sh}"
           ]
           (builtins.readFile ./child-wrapper.sh)
       );
@@ -61,7 +59,6 @@ inputs: self: prev: {
             "@crof-quota-script@"
             "@openrouter-quota-script@"
             "@kimi-quota-script@"
-            "@quota-report@"
           ]
           [
             "${quotaPollers.copilot}"
@@ -69,7 +66,6 @@ inputs: self: prev: {
             "${quotaPollers.crof}"
             "${quotaPollers.openrouter}"
             "${quotaPollers.kimi}"
-            "${./quota-report.sh}"
           ]
           (builtins.readFile ./child-wrapper-darwin.sh)
       );
@@ -90,7 +86,6 @@ inputs: self: prev: {
           ]
           ++ self.lib.optionals (!isDarwin) [
             self.bubblewrap
-            self.iproute2
             self.gnugrep
             self.gnused
           ];
@@ -101,26 +96,10 @@ inputs: self: prev: {
             [
               "@opencode-dir@"
               "@child-wrapper@"
-              "@tmux-conf@"
-              "@quota-script@"
-              "@openai-quota-script@"
-              "@crof-quota-script@"
-              "@openrouter-quota-script@"
-              "@claude-quota-script@"
-              "@kimi-quota-script@"
-              "@quota-report@"
             ]
             [
               "${opencode}/bin"
               "${if isDarwin then sandboxChildDarwin else sandboxChild}"
-              "${./tmux.conf}"
-              "${quotaPollers.copilot}"
-              "${quotaPollers.openai}"
-              "${quotaPollers.crof}"
-              "${quotaPollers.openrouter}"
-              "${quotaPollers.claude}"
-              "${quotaPollers.kimi}"
-              "${./quota-report.sh}"
             ]
             (builtins.readFile (if isDarwin then ./sandbox-darwin.sh else ./sandbox.sh));
       };
@@ -142,7 +121,6 @@ inputs: self: prev: {
           ]
           ++ self.lib.optionals (!isDarwin) [
             self.bubblewrap
-            self.iproute2
             self.gnugrep
             self.gnused
           ];

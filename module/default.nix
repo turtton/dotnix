@@ -11,7 +11,6 @@
     ./remote-desktop.nix
     ./vial.nix
     ./bluray.nix
-    ./opencode
     ./jetbrains
   ];
 }

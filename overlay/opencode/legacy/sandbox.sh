@@ -104,13 +104,6 @@ isolated_home() {
 		BWRAP_ARGS+=(--bind "$opencode_state" "${HOME}/.local/state/opencode")
 	fi
 
-	# OMO 設定・状態ディレクトリ (omo.jsonc と codegraph/lsp-daemon 等のランタイム)
-	local omo_dir="${HOME}/.omo"
-	if [[ -d $omo_dir ]]; then
-		mkdir -p "${OPENCODE_HOME}/.omo"
-		BWRAP_ARGS+=(--bind "$omo_dir" "${HOME}/.omo")
-	fi
-
 	# Claude Code 認証情報 (claude-quota-poll.sh が ~/.claude/.credentials.json を
 	# 参照し、リフレッシュ時に新トークンを書き戻すため読み書きで公開)
 	local claude_dir="${HOME}/.claude"
@@ -141,7 +134,7 @@ namespace_and_env() {
 		--unsetenv TMUX
 		--unsetenv TMUX_PANE
 		--unsetenv TMUX_TMPDIR
-		# opencode: サンドボックスのネストを防ぐ (OMO の subagent 起動時に再度サンドボックスが起動しないように)
+		# 子プロセスでサンドボックスが再起動するのを防ぐ
 		--setenv OPENCODE_NO_SANDBOX 1
 	)
 
@@ -359,34 +352,6 @@ terminal_env() {
 	fi
 }
 
-# OMO用ポート検出: sandbox内opencodeが使う空きポートを検出し OPENCODE_PORT に設定する
-# ホスト側で別のopencodeが4096を使っていても競合せず、OMOも正しいサーバーに接続できる
-opencode_port() {
-	if [[ -n ${OPENCODE_PORT:-} ]]; then
-		BWRAP_ARGS+=(--setenv OPENCODE_PORT "$OPENCODE_PORT")
-		return
-	fi
-
-	if ! command -v ss &>/dev/null || ! command -v grep &>/dev/null; then
-		echo "opencode-sandbox: WARNING: ss or grep not found, skipping port detection" >&2
-		return
-	fi
-
-	local free_port
-	for port in $(seq 4097 4200); do
-		if ! ss -tlnH "sport = :${port}" 2>/dev/null | grep -q .; then
-			free_port=$port
-			break
-		fi
-	done
-
-	if [[ -n $free_port ]]; then
-		BWRAP_ARGS+=(--setenv OPENCODE_PORT "$free_port")
-	else
-		echo "opencode-sandbox: WARNING: no free port found in range 4097-4200; OMO may connect to wrong server" >&2
-	fi
-}
-
 # =============================================================================
 # セットアップ & 起動
 # =============================================================================
@@ -411,7 +376,6 @@ gpg_agent
 container_socket
 terminal_env
 display_clipboard
-opencode_port
 
 # プロジェクト固有のサンドボックス拡張: .opencode/sandbox-extra.sh があれば読み込む
 SANDBOX_EXTRA="${REPO_ROOT}/.opencode/sandbox-extra.sh"
@@ -433,7 +397,6 @@ CLAUDE_QUOTA_OUTPUT_PATH="${OPENCODE_HOME}/.claude-quota"
 CLAUDE_QUOTA_SCRIPT_PATH="${OPENCODE_HOME}/.claude-quota-poll.sh"
 KIMI_QUOTA_OUTPUT_PATH="${OPENCODE_HOME}/.kimi-quota"
 KIMI_QUOTA_SCRIPT_PATH="${OPENCODE_HOME}/.kimi-quota-poll.sh"
-PORT_OUTPUT_PATH="${OPENCODE_HOME}/.opencode-port"
 
 printf '%s\n' "N/A" >"$QUOTA_OUTPUT_PATH"
 printf '%s' "" >"$OPENAI_QUOTA_OUTPUT_PATH"
@@ -441,7 +404,6 @@ printf '%s' "" >"$CROF_QUOTA_OUTPUT_PATH"
 printf '%s' "" >"$OPENROUTER_QUOTA_OUTPUT_PATH"
 printf '%s' "" >"$CLAUDE_QUOTA_OUTPUT_PATH"
 printf '%s' "" >"$KIMI_QUOTA_OUTPUT_PATH"
-printf '%s' "N/A" >"$PORT_OUTPUT_PATH"
 cp "@quota-script@" "$QUOTA_SCRIPT_PATH"
 sed -i "s|__OUTPUT_PATH__|${HOME}/.copilot-quota|g" "$QUOTA_SCRIPT_PATH"
 chmod +x "$QUOTA_SCRIPT_PATH"
@@ -467,55 +429,15 @@ sed -i "s|__CROF_QUOTA_FILE__|${HOME}/.crof-quota|g" "$TMUX_CONF_PATH"
 sed -i "s|__OPENROUTER_QUOTA_FILE__|${HOME}/.openrouter-quota|g" "$TMUX_CONF_PATH"
 sed -i "s|__CLAUDE_QUOTA_FILE__|${HOME}/.claude-quota|g" "$TMUX_CONF_PATH"
 sed -i "s|__KIMI_QUOTA_FILE__|${HOME}/.kimi-quota|g" "$TMUX_CONF_PATH"
-sed -i "s|__PORT_FILE__|${HOME}/.opencode-port|g" "$TMUX_CONF_PATH"
 
 # サンドボックス内で実行するスクリプトの組み立て
-# TTY がある場合は tmux セッション内で起動 (OMO の tmux ペイン分割を有効化)
-# --port: OMO がサブエージェントペインで `opencode attach` するために HTTP API の TCP リスナーが必要
-#         デフォルト --port 0 ではリスナーが起動せず、OMO の isServerRunning() ヘルスチェックが失敗する
+# TTY がある場合は tmux セッション内で起動
 # 非対話環境 (パイプ等) では直接実行
 INNER_SCRIPT='
 cd "$1"; shift
 
-port="${OPENCODE_PORT:-4096}"
 bin=$1; shift
-
-# ユーザー引数から --port 値を抽出 (-- 以降は位置引数なので打ち切る)
-# 複数指定時は最後の有効な値を採用する (opencode CLI と同じ挙動)
-actual_port="$port"
-has_port=false
-port_valid=false
-grab_next=false
-for arg in "$@"; do
-  if $grab_next; then
-    case "$arg" in
-      -*) grab_next=false ;;
-      "") grab_next=false ;;
-      *)  actual_port="$arg"; port_valid=true; grab_next=false ;;
-    esac
-    continue
-  fi
-  case "$arg" in
-    --) break ;;
-    --port=?*) has_port=true; port_valid=true; actual_port="${arg#--port=}" ;;
-    --port=)   has_port=true ;;
-    --port)    has_port=true; grab_next=true ;;
-  esac
-done
-
-if ! $has_port; then
-  set -- "$@" --port "$port"
-fi
 set -- "$bin" "$@"
-
-# port 0 = listener 無効、has_port かつ値が取れなかった場合も N/A
-if ! $port_valid && $has_port; then
-  printf '%s' "N/A" > "$HOME/.opencode-port"
-elif [ "$actual_port" = "0" ]; then
-  printf '%s' "N/A" > "$HOME/.opencode-port"
-else
-  printf '%s' "$actual_port" > "$HOME/.opencode-port"
-fi
 
 if [ -t 0 ] && [ -t 1 ] && [ -t 2 ]; then
   if gh auth status >/dev/null 2>&1; then

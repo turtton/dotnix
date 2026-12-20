@@ -263,13 +263,6 @@ isolated_home() {
 		BWRAP_ARGS+=(--bind "$opencode_state" "${HOME}/.local/state/opencode")
 	fi
 
-	# OMO 設定・状態ディレクトリ (omo.jsonc と codegraph/lsp-daemon 等のランタイム)
-	local omo_dir="${HOME}/.omo"
-	if [[ -d $omo_dir ]]; then
-		mkdir -p "${OPENCODE_HOME}/.omo"
-		BWRAP_ARGS+=(--bind "$omo_dir" "${HOME}/.omo")
-	fi
-
 	# Claude Code 認証情報 (claude-quota-poll.sh が ~/.claude/.credentials.json を
 	# 参照し、リフレッシュ時に新トークンを書き戻すため読み書きで公開)
 	local claude_dir="${HOME}/.claude"
@@ -300,7 +293,7 @@ namespace_and_env() {
 		--unsetenv TMUX
 		--unsetenv TMUX_PANE
 		--unsetenv TMUX_TMPDIR
-		# opencode: サンドボックスのネストを防ぐ (OMO の subagent 起動時に再度サンドボックスが起動しないように)
+		# opencode: サンドボックスのネストを防ぐ
 		--setenv OPENCODE_NO_SANDBOX 1
 	)
 
@@ -527,34 +520,6 @@ terminal_env() {
 	fi
 }
 
-# OMO用ポート検出: sandbox内opencodeが使う空きポートを検出し OPENCODE_PORT に設定する
-# ホスト側で別のopencodeが4096を使っていても競合せず、OMOも正しいサーバーに接続できる
-opencode_port() {
-	if [[ -n ${OPENCODE_PORT:-} ]]; then
-		BWRAP_ARGS+=(--setenv OPENCODE_PORT "$OPENCODE_PORT")
-		return
-	fi
-
-	if ! command -v ss &>/dev/null || ! command -v grep &>/dev/null; then
-		echo "opencode-sandbox: WARNING: ss or grep not found, skipping port detection" >&2
-		return
-	fi
-
-	local free_port
-	for port in $(seq 4097 4200); do
-		if ! ss -tlnH "sport = :${port}" 2>/dev/null | grep -q .; then
-			free_port=$port
-			break
-		fi
-	done
-
-	if [[ -n $free_port ]]; then
-		BWRAP_ARGS+=(--setenv OPENCODE_PORT "$free_port")
-	else
-		echo "opencode-sandbox: WARNING: no free port found in range 4097-4200; OMO may connect to wrong server" >&2
-	fi
-}
-
 # =============================================================================
 # セットアップ & 起動
 # =============================================================================
@@ -585,7 +550,6 @@ gpg_agent
 container_socket
 terminal_env
 display_clipboard
-opencode_port
 
 # プロジェクト固有のサンドボックス拡張: .opencode/sandbox-extra.sh があれば読み込む
 SANDBOX_EXTRA="${REPO_ROOT}/.opencode/sandbox-extra.sh"
