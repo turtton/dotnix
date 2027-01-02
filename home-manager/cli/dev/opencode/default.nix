@@ -8,9 +8,7 @@
 let
   configDir = "${config.xdg.configHome}/opencode";
 
-  opencodeJsonc = pkgs.writeText "opencode.jsonc" (
-    builtins.toJSON (import ./opencode-json.nix)
-  );
+  opencodeJsonc = pkgs.writeText "opencode.jsonc" (builtins.toJSON (import ./opencode-json.nix));
 in
 {
   home.packages =
