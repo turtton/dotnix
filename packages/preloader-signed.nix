@@ -7,12 +7,16 @@
 let
   mkTool =
     name: hash:
-    pkgs.stdenv.mkDerivation rec {
+    pkgs.stdenv.mkDerivation {
       pname = name;
       version = "20130208-1";
       src = pkgs.fetchurl {
         name = name;
-        url = "https://web.archive.org/blog.hansenpartnership.com/wp-uploads/2013/${name}.efi";
+        urls = [
+          "https://blog.hansenpartnership.com/wp-uploads/2013/${name}.efi"
+          "https://web.archive.org/web/20261009160521/https://blog.hansenpartnership.com/wp-uploads/2013/${name}.efi"
+          "https://web.archive.org/blog.hansenpartnership.com/wp-uploads/2013/${name}.efi"
+        ];
         inherit hash;
       };
       sourceRoot = ".";
