@@ -1,7 +1,3 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Repository Overview
 
 Nix flake managing NixOS (Linux) and nix-darwin (macOS) systems. The current primary desktop is **niri** with noctalia-shell (see README). Hyprland and XMonad configs are still in tree but outdated.
@@ -80,3 +76,7 @@ Only two things earn a comment:
 1. Load-bearing ordering or invariants, such as the `fix-libreoffice-fonts` ORDERING note.
 
 Do not write: what the code already states; translation tables against the tool being replaced; justifications for the approach *not* taken; investigation history; or version-specific details that will rot. Those belong in the commit message or the conversation.
+
+## Commits
+
+Use gitmoji-style commit messages
